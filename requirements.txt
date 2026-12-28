@@ -1,0 +1,6 @@
+django
+requests
+xhtml2pdf
+Pillow
+google-genai
+python-dotenv
