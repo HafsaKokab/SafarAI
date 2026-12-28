@@ -1,0 +1,18 @@
+<button class="sidebar-mobile-toggle" type="button" aria-label="Open account navigation" aria-expanded="false">
+  <span></span><span></span><span></span>
+</button>
+<div class="sidebar-backdrop"></div>
+<aside class="account-sidebar card" aria-label="Account navigation">
+  <a class="sidebar-brand" href="{% url 'dashboard' %}">SMARTTRAVEL</a>
+  <nav class="sidebar-links">
+    <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' or section == 'dashboard' %}active{% endif %}"><span>▦</span><b>Dashboard</b></a>
+    <a href="{% url 'trips' %}" class="{% if request.resolver_match.url_name == 'trips' or request.resolver_match.url_name == 'trip_detail' %}active{% endif %}"><span>▤</span><b>My Trips</b></a>
+    <a href="{% url 'saved' %}" class="{% if request.resolver_match.url_name == 'saved' or section == 'saved' %}active{% endif %}"><span>♡</span><b>Saved Places</b></a>
+    <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' or section == 'profile' %}active{% endif %}"><span>♙</span><b>Profile</b></a>
+    <a href="{% url 'chatbot' %}" class="{% if request.resolver_match.url_name == 'chatbot' %}active{% endif %}"><span>✦</span><b>AI Assistant</b></a>
+  </nav>
+  <form class="sidebar-logout" method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit"><span>↪</span><b>Logout</b></button>
+  </form>
+</aside>

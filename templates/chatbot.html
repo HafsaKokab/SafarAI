@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}SmartTravel AI Assistant{% endblock %}
+{% block content %}
+<section class="account-layout page-shell assistant-page">
+  {% include "partials/sidebar.html" %}
+  <div class="account-main chatbot-page">
+    <header class="assistant-page-header card">
+      <div class="assistant-heading">
+        <div class="assistant-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8L12 3z"/><path d="M19 15l.9 2.4L22 18l-2.1.6L19 21l-.9-2.4L16 18l2.1-.6L19 15z"/></svg>
+        </div>
+        <div class="assistant-title-wrap">
+          <div class="assistant-title-row">
+            <p class="eyebrow">SMARTTRAVEL AI CONCIERGE</p>
+            <span class="assistant-status"><i></i> Ready</span>
+          </div>
+          <h1>Your AI Travel Assistant</h1>
+          <p class="assistant-subtitle">Plan itineraries, estimate budgets, and discover destinations across Pakistan.</p>
+        </div>
+      </div>
+      <button class="btn-outline compact assistant-clear-btn {% if not chat_messages %}is-empty{% endif %}" id="clear-conversation" type="button" data-url="{% url 'chatbot_clear' %}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        <span>Clear Conversation</span>
+      </button>
+    </header>
+
+    <div class="chatbot-card card" id="chatbot-card">
+      <div class="chat-welcome {% if chat_messages %}hidden{% endif %}" id="chat-welcome">
+        <div class="chat-welcome-inner">
+          <div class="welcome-badge" aria-hidden="true">✦</div>
+          <p class="eyebrow">START EXPLORING</p>
+          <h2>Where would you like to explore next?</h2>
+          <p class="chat-welcome-desc">Discover destinations, plan your budget, and get personalized travel recommendations with SmartTravel AI.</p>
+
+          <div class="chat-suggestion-grid" id="chat-suggestions">
+            <button class="suggestion-card" type="button" data-message="Explore Hunza and suggest the best places to visit, ideal days, and estimated PKR costs.">
+              <span class="suggestion-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+              </span>
+              <span class="suggestion-text">
+                <strong>Explore Hunza</strong>
+                <small>Valleys, historic forts, viewpoints &amp; top sights.</small>
+              </span>
+            </button>
+
+            <button class="suggestion-card" type="button" data-message="Discover Skardu and recommend its best lakes, mountains, and scenic stops.">
+              <span class="suggestion-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 12l5-6 4 4 4-5 5 7"/></svg>
+              </span>
+              <span class="suggestion-text">
+                <strong>Discover Skardu</strong>
+                <small>Alpine lakes, cold deserts &amp; Karakoram landscapes.</small>
+              </span>
+            </button>
+
+            <button class="suggestion-card" type="button" data-message="Plan a budget-friendly 4-day trip in Pakistan with an estimated PKR breakdown.">
+              <span class="suggestion-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+              </span>
+              <span class="suggestion-text">
+                <strong>Plan a Budget Trip</strong>
+                <small>Smart PKR estimates for transport, stay &amp; food.</small>
+              </span>
+            </button>
+
+            <button class="suggestion-card" type="button" data-message="Suggest safe, comfortable, family-friendly travel destinations in Pakistan.">
+              <span class="suggestion-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <span class="suggestion-text">
+                <strong>Family Travel</strong>
+                <small>Comfortable spots and relaxed itineraries for all ages.</small>
+              </span>
+            </button>
+
+            <button class="suggestion-card" type="button" data-message="Create a practical packing guide for traveling in northern Pakistan.">
+              <span class="suggestion-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V8a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v12"/><path d="M9 4V2h6v2"/><path d="M6 12h12"/><rect x="4" y="10" width="16" height="10" rx="2"/></svg>
+              </span>
+              <span class="suggestion-text">
+                <strong>Packing Guide</strong>
+                <small>Weather-smart clothing, gear &amp; trip essentials.</small>
+              </span>
+            </button>
+
+            <button class="suggestion-card" type="button" data-message="What is the best travel season to visit northern valleys, beaches, and cities in Pakistan?">
+              <span class="suggestion-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              </span>
+              <span class="suggestion-text">
+                <strong>Best Travel Season</strong>
+                <small>Ideal months by region, blossoms &amp; climate.</small>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-message-area {% if not chat_messages %}hidden{% endif %}" id="chat-message-area" aria-live="polite">
+        {% for chat in chat_messages %}
+        <div class="chat-message {{ chat.role }}">
+          <div class="chat-avatar" aria-hidden="true">{% if chat.role == "assistant" %}✦{% else %}You{% endif %}</div>
+          <div class="chat-bubble">
+            {% if chat.role == "assistant" %}
+            <textarea class="chat-raw-source" hidden>{{ chat.content }}</textarea>
+            <div class="chat-formatted"><p>{{ chat.content|linebreaksbr }}</p></div>
+            {% else %}
+            <p>{{ chat.content }}</p>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <form class="chat-composer" id="chat-composer" data-url="{% url 'chatbot_message' %}">
+        {% csrf_token %}
+        <div class="chat-composer-pill">
+          <label class="sr-only" for="chat-input">Ask SmartTravel AI</label>
+          <input id="chat-input" name="message" maxlength="1200" placeholder="Ask about Hunza, itineraries, PKR budgets, or travel tips..." autocomplete="off">
+          <button class="btn-primary chat-send-btn" type="submit" aria-label="Send message">
+            <span class="send-label">Send</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if about %}About{% else %}SmartTravel{% endif %}{% endblock %}
+{% block content %}
+{% if about %}
+<section class="about-hero" style="background-image:url('{% static 'images/hero-smarttravel.jpg' %}')">
+  <div class="about-hero-overlay"></div><div class="about-hero-copy"><p class="eyebrow">ABOUT SMARTTRAVEL</p><h1>Smart Travelling Made Easy</h1><p>Discover beautiful destinations, plan meaningful journeys, and make every trip memorable.</p><a class="btn-primary" href="{% url 'explore' %}">Explore Destinations <span>→</span></a></div>
+</section>
+<section class="page-shell about-story"><div class="about-story-image"><img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1000&q=85" alt="Mountain landscape in Pakistan" onerror="this.onerror=null;this.src='/static/images/hero-smarttravel.jpg'"></div><div class="about-story-copy"><p class="eyebrow">OUR STORY</p><h2 class="section-title">Making Every Journey Easier.</h2><p>SmartTravel makes discovering destinations and organizing trips simple. Explore beautiful places, save your favourites, and manage your travel plans in one convenient platform.</p></div></section>
+<section class="page-shell"><div class="section-heading"><div><p class="eyebrow">EXPLORE SMARTER</p><h2 class="section-title">What SmartTravel Offers</h2></div></div><div class="about-feature-grid"><article class="card"><span>⌕</span><h3>Explore Destinations</h3><p>Discover beautiful places across Pakistan.</p></article><article class="card"><span>♡</span><h3>Save Favourite Places</h3><p>Keep destinations you love in one place.</p></article><article class="card"><span>▤</span><h3>Plan Your Trips</h3><p>Organize travel dates and itineraries.</p></article><article class="card"><span>✓</span><h3>Manage Your Journey</h3><p>Keep track of trips and packing checklists.</p></article></div></section>
+<section class="page-shell"><div class="section-heading"><div><p class="eyebrow">DISCOVER PAKISTAN</p><h2 class="section-title">Places worth the journey</h2></div><a class="text-link" href="{% url 'explore' %}">View all destinations →</a></div><div class="about-gallery">{% for destination in popular|slice:":6" %}<a class="about-gallery-card" href="{% url 'detail' destination.pk %}"><img src="{{ destination.cover_image }}" alt="{{ destination.name }}" onerror="this.onerror=null;this.src='/static/images/hero-smarttravel.jpg'"><span>{{ destination.name }}</span></a>{% endfor %}</div></section>
+<section class="page-shell"><div class="section-heading"><div><p class="eyebrow">WHY SMARTTRAVEL</p><h2 class="section-title">Travel planning, simplified.</h2></div></div><div class="why-grid"><article><span>⌕</span><h3>Easy discovery</h3><p>Find destinations that match your interests.</p></article><article><span>▤</span><h3>Simple planning</h3><p>Create clear, organized itineraries.</p></article><article><span>♡</span><h3>Personal collection</h3><p>Save the places you want to visit.</p></article><article><span>✓</span><h3>Journey management</h3><p>Keep every detail in one place.</p></article></div></section>
+<section class="about-cta" style="background-image:url('https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1600&q=85')"><div><p class="eyebrow">YOUR NEXT ESCAPE</p><h2>Your Next Adventure Starts Here.</h2><p>Explore new places and start planning your next journey with SmartTravel.</p><a class="btn-primary" href="{% url 'explore' %}">Explore Destinations <span>→</span></a></div></section>
+{% else %}
+<section class="home-hero page-shell" style="background-image:url('{% static 'images/mediterranean-cliffside.png' %}')">
+  <div class="hero-top-icons">
+    <button class="icon-button" type="button" aria-label="Open menu">☰</button>
+    <button class="icon-button" type="button" aria-label="Search" onclick="location.href='{% url 'explore' %}'">⌕</button>
+  </div>
+  <div class="hero-copy"><p class="eyebrow">SMARTTRAVEL</p><h1>Smart Travelling<br>Made Easy</h1><p>Beautiful places, meaningful journeys, and smarter planning—all in one place.</p>
+    <a class="btn-primary" href="{% url 'explore' %}">Explore destinations <span>→</span></a>
+  </div>
+</section>
+<section class="page-shell">
+  <form class="search-bar" action="{% url 'explore' %}" style="display:flex">
+    <label class="sr-only" for="home-search">Destination</label>
+    <span aria-hidden="true" style="padding-left:12px;color:var(--secondary)">⌕</span>
+    <input id="home-search" name="q" placeholder="Where would you like to go?" style="border:0;background:transparent;flex:1;height:52px;border-radius:999px;padding:0 12px">
+    <select name="type" aria-label="Destination type" style="height:52px;max-width:180px"><option value="">Any type</option><option value="mountains">Mountains</option><option value="cities">Cities</option><option value="beaches">Beaches</option><option value="historical">Historical</option></select>
+  </form>
+</section>
+<section class="page-shell"><div class="section-heading"><div><p class="eyebrow">PLAN YOUR WAY</p><h2 class="section-title">Everything for the journey</h2></div></div>
+  <div class="services-grid">
+    <a class="service-card card" href="{% url 'explore' %}"><span>⌖</span><h3>Explore</h3><p>Find remarkable places</p></a>
+    <a class="service-card card" href="{% url 'plan' %}"><span>▤</span><h3>Plan a trip</h3><p>Shape your itinerary</p></a>
+    <a class="service-card card" href="{% url 'trips' %}"><span>♡</span><h3>Saved trips</h3><p>Keep plans together</p></a>
+    <a class="service-card card" href="{% url 'compare' %}"><span>⇄</span><h3>Compare</h3><p>Choose with clarity</p></a>
+    <a class="service-card card" href="{% url 'dashboard' %}"><span>♙</span><h3>My account</h3><p>Manage your travels</p></a>
+  </div>
+</section>
+<section class="page-shell"><div class="section-heading"><div><p class="eyebrow">PLACES TO LOVE</p><h2 class="section-title">Popular escapes</h2></div><a class="text-link" href="{% url 'explore' %}">View all →</a></div>
+  <div class="destination-grid">{% for destination in popular %}
+    <article class="destination-card card"><a class="card-image" href="{% url 'detail' destination.pk %}"><img src="{{ destination.cover_image }}" alt="{{ destination.name }}" onerror="this.classList.add('image-error')"><button class="heart-button favorite-button" type="button" data-url="{% url 'favorite_toggle' destination.pk %}" aria-label="Save {{ destination.name }}">♡</button></a><div class="card-copy"><a href="{% url 'detail' destination.pk %}"><h3>{{ destination.name }}</h3></a><p>{{ destination.region }}, {{ destination.country }}</p><span>PKR {{ destination.cost_per_day }} / day</span></div></article>
+  {% empty %}<div class="empty-state"><h3>No destinations yet</h3><p>New escapes are on the way.</p></div>{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

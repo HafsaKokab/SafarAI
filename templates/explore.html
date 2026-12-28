@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{% if compare %}Compare destinations{% else %}Explore{% endif %}{% endblock %}
+{% block content %}
+{% if compare %}
+<section class="page-shell"><div class="mobile-page-row"><button class="icon-button" type="button" onclick="history.back()" aria-label="Go back">‹</button><button class="icon-button" type="button" aria-label="More options">•••</button></div><p class="eyebrow">CHOOSE WITH CLARITY</p><h1 class="display-title">Compare destinations</h1>
+  <form class="compare-selectors"><label>First destination<select id="compare-a" name="a"><option value="">Choose a place</option>{% for d in destinations %}<option value="{{ d.pk }}" data-name="{{ d.name }}" data-cost="{{ d.cost_per_day }}" data-budget="{{ d.budget_level }}" data-season="{{ d.best_season }}" data-image="{{ d.cover_image }}">{{ d.name }}</option>{% endfor %}</select></label><label>Second destination<select id="compare-b" name="b"><option value="">Choose a place</option>{% for d in destinations %}<option value="{{ d.pk }}" data-name="{{ d.name }}" data-cost="{{ d.cost_per_day }}" data-budget="{{ d.budget_level }}" data-season="{{ d.best_season }}" data-image="{{ d.cover_image }}">{{ d.name }}</option>{% endfor %}</select></label></form>
+  <div id="compare-result" class="compare-grid"><div class="empty-state card"><h3>Choose two places</h3><p>Compare costs, weather and experiences side by side.</p></div></div>
+</section>
+{% else %}
+<section class="page-shell explore-page">
+  <div class="mobile-page-row"><button class="icon-button" type="button" onclick="history.back()" aria-label="Go back">‹</button><button class="icon-button" type="button" aria-label="More options">•••</button></div>
+  <div class="explore-header"><div><p class="eyebrow">FIND YOUR PLACE</p><h1 class="display-title">Explore</h1></div></div>
+  <form class="explore-toolbar" method="get">
+    <div class="explore-search-field"><label class="sr-only" for="explore-search">Search destinations</label><input id="explore-search" name="q" value="{{ request.GET.q }}" placeholder="Search destinations"></div>
+    <button class="btn-primary" type="submit">Search <span>→</span></button>
+  </form>
+  <div class="filter-chips">
+    <button class="chip filter-toggle" type="button">Filters</button>
+    <a class="chip {% if not request.GET.type %}active{% endif %}" href="{% if request.GET.q %}?q={{ request.GET.q|urlencode }}{% endif %}">All Places</a>
+    <a class="chip {% if request.GET.type == 'mountains' %}active{% endif %}" href="?q={{ request.GET.q|urlencode }}&type=mountains">Mountains</a>
+    <a class="chip {% if request.GET.type == 'cities' %}active{% endif %}" href="?q={{ request.GET.q|urlencode }}&type=cities">Cities</a>
+    <a class="chip {% if request.GET.type == 'beaches' %}active{% endif %}" href="?q={{ request.GET.q|urlencode }}&type=beaches">Beaches</a>
+    <a class="chip {% if request.GET.type == 'historical' %}active{% endif %}" href="?q={{ request.GET.q|urlencode }}&type=historical">Historical Places</a>
+  </div>
+  {% if searches %}<div class="recent-searches"><span>Recent</span>{% for search in searches %}<a class="chip" href="?q={{ search.query|urlencode }}">{{ search.query }}</a>{% endfor %}</div>{% endif %}
+  <form class="filter-panel" method="get">
+    <fieldset><legend>Budget</legend><label><input type="radio" name="budget" value="low" {% if request.GET.budget == "low" %}checked{% endif %}> Low</label><label><input type="radio" name="budget" value="medium" {% if request.GET.budget == "medium" %}checked{% endif %}> Medium</label><label><input type="radio" name="budget" value="high" {% if request.GET.budget == "high" %}checked{% endif %}> High</label></fieldset>
+    <label>Season<input class="form-control" name="season" value="{{ request.GET.season }}" placeholder="Spring, winter..."></label>
+    <fieldset><legend>Type</legend><label><input type="checkbox" name="type" value="mountains" {% if request.GET.type == "mountains" %}checked{% endif %}> Mountains</label><label><input type="checkbox" name="type" value="cities" {% if request.GET.type == "cities" %}checked{% endif %}> Cities</label><label><input type="checkbox" name="type" value="beaches" {% if request.GET.type == "beaches" %}checked{% endif %}> Beaches</label><label><input type="checkbox" name="type" value="historical" {% if request.GET.type == "historical" %}checked{% endif %}> Historical</label></fieldset>
+    <label>Minimum rating<select class="form-control" name="rating"><option value="">Any</option>{% for r in "12345" %}<option value="{{ r }}" {% if request.GET.rating == r %}selected{% endif %}>{{ r }} stars</option>{% endfor %}</select></label>
+    <label>Sort<select class="form-control" name="sort"><option value="" {% if not request.GET.sort %}selected{% endif %}>Recommended</option><option value="price" {% if request.GET.sort == "price" %}selected{% endif %}>Lowest price</option><option value="rating" {% if request.GET.sort == "rating" %}selected{% endif %}>Highest rating</option></select></label>
+    <button class="btn-primary" type="submit">Apply filters →</button><a class="btn-outline" href="{% url 'explore' %}">Clear filters</a>
+  </form>
+  <p class="result-count">{{ destinations.count }} place{{ destinations.count|pluralize }} found</p>
+  <div class="destination-grid">{% for destination in destinations %}
+    <article class="destination-card card">
+      <a class="card-image" href="{% url 'detail' destination.pk %}">
+        <img src="{{ destination.cover_image }}" alt="{{ destination.name }}" onerror="this.onerror=null;this.src='/static/images/hero-smarttravel.jpg'">
+        <button class="heart-button favorite-button {% if destination.pk in favorite_ids %}active{% endif %}" type="button" data-url="{% url 'favorite_toggle' destination.pk %}" aria-label="Save {{ destination.name }}">{% if destination.pk in favorite_ids %}♥{% else %}♡{% endif %}</button>
+      </a>
+      <div class="card-copy">
+        <div><a href="{% url 'detail' destination.pk %}"><h3>{{ destination.name }}</h3></a><p>{{ destination.region }}, {{ destination.country }}</p>
+          <div class="card-meta"><span>{{ destination.dest_type|title }}</span>{% if destination.avg_rating %}<span>★ {{ destination.avg_rating|floatformat:1 }}</span>{% endif %}<span>PKR {{ destination.cost_per_day }}</span></div>
+        </div>
+        <a class="chevron" href="{% url 'detail' destination.pk %}" aria-label="View {{ destination.name }}">›</a>
+      </div>
+    </article>
+  {% empty %}<div class="empty-state card"><div class="empty-icon">⌕</div><h3>No places match</h3><p>Try another season or clear your filters.</p><a class="btn-primary" href="{% url 'explore' %}">Clear filters →</a></div>{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

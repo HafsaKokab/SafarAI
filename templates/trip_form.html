@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% if trip %}Edit trip{% else %}Plan a trip{% endif %}{% endblock %}
+{% block content %}
+<section class="account-layout page-shell">{% include "partials/sidebar.html" %}<div class="account-main"><section class="page-shell form-page">
+  <div class="mobile-page-row"><button class="icon-button" type="button" onclick="history.back()" aria-label="Go back">‹</button><button class="icon-button" type="button" aria-label="More options">•••</button></div>
+  <p class="eyebrow">YOUR ITINERARY</p><h1 class="display-title">{% if trip %}Edit your escape{% else %}Plan a trip{% endif %}</h1>
+  <form class="trip-form card" method="post" id="trip-form">{% csrf_token %}
+    <div class="form-grid">
+      <label>Destination<select class="form-control" name="destination" required><option value="">Choose a destination</option>{% for d in destinations %}<option value="{{ d.pk }}" {% if trip and trip.destination_id == d.pk or selected == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></label>
+      <label>Trip name<input class="form-control" name="title" value="{% if trip %}{{ trip.title }}{% endif %}" placeholder="Mediterranean Escape" required></label>
+      <label>Start date<input class="form-control" type="date" name="start_date" value="{% if trip %}{{ trip.start_date|date:'Y-m-d' }}{% endif %}" required></label>
+      <label>Number of days<input class="form-control" type="number" name="days" min="1" max="14" value="{% if trip %}{{ trip.days }}{% else %}5{% endif %}" required></label>
+      <label>Budget (PKR)<input class="form-control" type="number" name="budget" min="1" value="{% if trip %}{{ trip.budget }}{% else %}50000{% endif %}" required></label>
+      <label>Travel type<select class="form-control" name="travel_type"><option value="solo" {% if trip.travel_type == "solo" %}selected{% endif %}>Solo</option><option value="family" {% if trip.travel_type == "family" %}selected{% endif %}>Family</option><option value="friends" {% if trip.travel_type == "friends" %}selected{% endif %}>Friends</option><option value="couple" {% if trip.travel_type == "couple" %}selected{% endif %}>Couple</option></select></label>
+    </div>
+    <fieldset class="interest-field"><legend>Interests</legend><label class="chip"><input type="checkbox" name="interest" value="adventure"> Adventure</label><label class="chip"><input type="checkbox" name="interest" value="food"> Food</label><label class="chip"><input type="checkbox" name="interest" value="culture"> Culture</label><label class="chip"><input type="checkbox" name="interest" value="nature"> Nature</label><label class="chip"><input type="checkbox" name="interest" value="shopping"> Shopping</label><label class="chip"><input type="checkbox" name="interest" value="history"> History</label><label class="chip"><input type="checkbox" name="interest" value="relaxation"> Relaxation</label><input type="hidden" name="interests" id="trip-interests" value="{% if trip %}{{ trip.interests }}{% endif %}"></fieldset>
+    <div class="form-actions"><a class="btn-outline" href="{% if trip %}{% url 'trip_detail' trip.pk %}{% else %}{% url 'trips' %}{% endif %}">Cancel</a><button class="btn-primary submit-spinner" type="submit">{% if trip %}Save changes{% else %}Create trip{% endif %} <span>→</span></button></div>
+  </form>
+</section></div></section>
+{% endblock %}

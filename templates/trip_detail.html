@@ -1,0 +1,551 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if trips_list %}My Trips{% elif trip %}{{ trip.title }}{% else %}Trip{% endif %}{% endblock %}
+{% block content %}
+{% if pdf %}
+<h1>{{ trip.title }}</h1><p>{{ trip.destination.name }} · {{ trip.start_date|date:"j M Y" }} · {{ trip.days }} days</p>
+<h2>Itinerary</h2>{% for day in trip.day_rows.all %}<h3>{{ day.title }}</h3>{% for item in day.items.all %}<p>{{ item.place }} — {{ item.slot }} · PKR {{ item.cost }}</p>{% empty %}<p>No activities yet.</p>{% endfor %}{% endfor %}
+{% elif trips_list %}
+<section class="account-layout page-shell my-trips-page">
+  {% include "partials/sidebar.html" %}
+  <div class="account-main">
+    <header class="trips-page-header">
+      <div class="trips-header-copy">
+        <p class="eyebrow">YOUR JOURNEY</p>
+        <h1>My Trips</h1>
+        <p>All your upcoming escapes, planned itineraries, and past adventures—beautifully organized in one place.</p>
+      </div>
+      <div class="trips-header-actions">
+        <div class="trip-count" aria-label="Total saved trips">
+          <strong>{{ trips|length }}</strong>
+          <span>Saved trip{{ trips|length|pluralize }}</span>
+        </div>
+        <a class="btn-primary" href="{% url 'plan' %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Plan New Trip</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="trip-toolbar card" role="search" aria-label="Filter and sort trips">
+      <label class="trip-filter-field trip-search-wrap">
+        <span>Search</span>
+        <div class="trip-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="trip-search" type="search" placeholder="Search by trip name or destination...">
+        </div>
+      </label>
+      <label class="trip-filter-field">
+        <span>Status</span>
+        <select id="trip-status-filter">
+          <option value="">All trips</option>
+          <option value="Upcoming">Upcoming</option>
+          <option value="Ongoing">Ongoing</option>
+          <option value="Completed">Completed</option>
+          <option value="Saved">Saved Plans</option>
+          <option value="Draft">Drafts</option>
+        </select>
+      </label>
+      <label class="trip-filter-field">
+        <span>Sort by</span>
+        <select id="trip-sort">
+          <option value="start">Travel date (soonest)</option>
+          <option value="newest">Newest created</option>
+          <option value="oldest">Oldest created</option>
+          <option value="budget_desc">Budget: High to Low</option>
+          <option value="budget_asc">Budget: Low to High</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="trip-grid premium-trip-grid" id="trip-grid">
+      {% for trip in trips %}
+      <article class="card premium-trip-card"
+        data-name="{{ trip.title|lower }} {{ trip.destination.name|lower }} {{ trip.destination.region|lower }}"
+        data-status="{{ trip.status_label }}"
+        data-plan="{{ trip.status|title }}"
+        data-start="{{ trip.start_date|date:'Ymd' }}"
+        data-created="{{ trip.created_at|date:'U' }}"
+        data-budget="{{ trip.budget }}">
+        <a class="trip-card-image" href="{% url 'trip_detail' trip.pk %}">
+          <img src="{{ trip.destination.cover_image }}" alt="{{ trip.destination.name }} travel destination" onerror="this.onerror=null;this.src='/static/images/hero-smarttravel.jpg'">
+          <div class="trip-card-badges">
+            <span class="trip-status-badge status-{{ trip.status_label|lower }}"><i></i>{{ trip.status_label }}</span>
+            <span class="trip-plan-badge plan-{{ trip.status }}">{{ trip.status|title }}</span>
+          </div>
+        </a>
+        <div class="premium-trip-copy">
+          <div class="trip-card-top">
+            <p class="trip-destination">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>{{ trip.destination.name }}, {{ trip.destination.region }}</span>
+            </p>
+            <h2><a href="{% url 'trip_detail' trip.pk %}">{{ trip.title }}</a></h2>
+          </div>
+
+          <div class="trip-meta">
+            <div class="trip-meta-item">
+              <b>Dates</b>
+              <span>{{ trip.start_date|date:"j M" }} – {{ trip.end_date|date:"j M Y" }}</span>
+            </div>
+            <div class="trip-meta-item">
+              <b>Duration</b>
+              <span>{{ trip.days }} day{{ trip.days|pluralize }}</span>
+            </div>
+            <div class="trip-meta-item">
+              <b>Travel Type</b>
+              <span>{{ trip.travel_type|title }}</span>
+            </div>
+            <div class="trip-meta-item">
+              <b>Budget</b>
+              <span>PKR {{ trip.budget_display }}</span>
+            </div>
+          </div>
+
+          <div class="premium-trip-actions">
+            <a class="btn-primary trip-view-btn" href="{% url 'trip_detail' trip.pk %}">View Details <span>→</span></a>
+            {% if trip.user == user %}
+            <a class="icon-button trip-action-icon" href="{% url 'trip_edit' trip.pk %}" title="Edit trip" aria-label="Edit {{ trip.title }}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </a>
+            <button class="icon-button trip-action-icon trip-delete-btn trip-delete" type="button" data-url="{% url 'trip_delete' trip.pk %}" title="Delete trip" aria-label="Delete {{ trip.title }}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </button>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% empty %}
+      <div class="empty-state card trips-empty">
+        <div class="trips-empty-illustration" aria-hidden="true">
+          <svg viewBox="0 0 260 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="20" width="228" height="160" rx="28" fill="var(--peach)" fill-opacity="0.55"/>
+            <path d="M38 148L92 84L132 126L168 94L222 148H38Z" fill="var(--terracotta)" fill-opacity="0.24"/>
+            <path d="M38 148L92 84L132 126L168 94L222 148" stroke="var(--terracotta)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="186" cy="64" r="18" fill="var(--terracotta)" fill-opacity="0.85"/>
+            <path d="M72 56C72 48.268 78.268 42 86 42C93.732 42 100 48.268 100 56C100 66.5 86 80 86 80C86 80 72 66.5 72 56Z" fill="var(--card)" stroke="var(--terracotta)" stroke-width="2.5"/>
+            <circle cx="86" cy="56" r="4.5" fill="var(--terracotta)"/>
+          </svg>
+        </div>
+        <div class="trips-empty-copy">
+          <p class="eyebrow">YOUR NEXT ESCAPE</p>
+          <h2>No Trips Planned Yet</h2>
+          <p>Start crafting your next Pakistani getaway—from mountain valleys to coastal escapes—with personalized itineraries and smart budget tracking.</p>
+          <a class="btn-primary" href="{% url 'plan' %}">Plan Your First Trip <span>→</span></a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% else %}
+{% if not shared %}
+<section class="account-layout page-shell trip-detail-shell">
+  {% include "partials/sidebar.html" %}
+  <div class="account-main">
+{% endif %}
+<div class="trip-detail-page {% if shared %}page-shell trip-shared-shell{% endif %}">
+  {% if not shared %}
+  <div class="trip-top-bar">
+    <a class="btn-back-trips" href="{% url 'trips' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      <span>Back to My Trips</span>
+    </a>
+    <div class="trip-top-badges">
+      <span class="trip-status-badge status-{{ status_label|lower }}"><i></i>{{ status_label }}</span>
+      <span class="trip-plan-badge plan-{{ trip.status }}">{{ trip.status|title }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <header class="trip-detail-hero">
+    <img src="{{ trip.destination.cover_image }}" alt="{{ trip.destination.name }}" onerror="this.onerror=null;this.src='/static/images/hero-smarttravel.jpg'">
+    <div class="trip-hero-scrim"></div>
+    <div class="trip-hero-content">
+      <div class="trip-hero-main">
+        <div class="trip-hero-tags">
+          <span class="hero-location-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            {{ trip.destination.name }}, {{ trip.destination.region }}
+          </span>
+          <span class="hero-status-pill status-{{ status_label|lower }}">{{ status_label }}</span>
+        </div>
+        <h1>{{ trip.title }}</h1>
+        <p class="trip-hero-sub">
+          <span>{{ trip.start_date|date:"j M Y" }} – {{ end_date|date:"j M Y" }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ trip.days }} Day{{ trip.days|pluralize }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ travelers_display }}</span>
+        </p>
+      </div>
+      {% if not shared %}
+      <div class="trip-hero-actions">
+        <a class="btn-hero-light" href="{% url 'trip_edit' trip.pk %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Edit Trip</span>
+        </a>
+        <button class="btn-hero-danger trip-delete" type="button" data-url="{% url 'trip_delete' trip.pk %}" aria-label="Delete trip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          <span>Delete</span>
+        </button>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if not shared %}
+  <div class="trip-action-strip card">
+    <button class="btn-primary compact trip-save" type="button" data-url="{% url 'trip_save' trip.pk %}">
+      {% if trip.status == "saved" %}Saved ✓{% else %}Save Plan ♡{% endif %}
+    </button>
+    <form method="post" action="{% url 'trip_regenerate' trip.pk %}">
+      {% csrf_token %}
+      <button class="btn-outline compact submit-spinner" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        <span>Regenerate Itinerary</span>
+      </button>
+    </form>
+    <a class="btn-outline compact" href="{% url 'packing' trip.pk %}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Packing Checklist</span>
+    </a>
+    <a class="btn-outline compact" href="{% url 'trip_pdf' trip.pk %}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Download PDF</span>
+    </a>
+    <button class="btn-outline compact share-link" type="button" data-link="{{ request.scheme }}://{{ request.get_host }}{% url 'trip_shared' trip.share_token %}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span>Copy Share Link</span>
+    </button>
+  </div>
+  {% endif %}
+
+  <section class="trip-overview-section" aria-label="Trip overview">
+    <div class="trip-section-head">
+      <div>
+        <p class="eyebrow">TRIP OVERVIEW</p>
+        <h2 class="section-title">Journey Snapshot</h2>
+      </div>
+    </div>
+    <div class="trip-overview-grid">
+      <article class="overview-stat-card card">
+        <span class="overview-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </span>
+        <div>
+          <small>Destination</small>
+          <strong>{{ trip.destination.name }}</strong>
+          <span>{{ trip.destination.region }}, {{ trip.destination.country }}</span>
+        </div>
+      </article>
+
+      <article class="overview-stat-card card">
+        <span class="overview-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </span>
+        <div>
+          <small>Travel Dates</small>
+          <strong>{{ trip.start_date|date:"j M Y" }}</strong>
+          <span>Ends {{ end_date|date:"j M Y" }}</span>
+        </div>
+      </article>
+
+      <article class="overview-stat-card card">
+        <span class="overview-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </span>
+        <div>
+          <small>Duration</small>
+          <strong>{{ trip.days }} Day{{ trip.days|pluralize }}</strong>
+          <span>{{ day_rows|length }} planned day{{ day_rows|length|pluralize }}</span>
+        </div>
+      </article>
+
+      <article class="overview-stat-card card">
+        <span class="overview-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <div>
+          <small>Travelers &amp; Style</small>
+          <strong>{{ trip.travel_type|title }}</strong>
+          <span>{{ travelers_display }}</span>
+        </div>
+      </article>
+
+      <article class="overview-stat-card card">
+        <span class="overview-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        </span>
+        <div>
+          <small>Estimated Budget</small>
+          <strong>PKR {% if estimate_total_display %}{{ estimate_total_display }}{% else %}{{ budget_display }}{% endif %}</strong>
+          <span>Target: PKR {{ budget_display }}</span>
+        </div>
+      </article>
+
+      {% if budget_per_person_display %}
+      <article class="overview-stat-card card">
+        <span class="overview-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+        </span>
+        <div>
+          <small>Budget Per Person</small>
+          <strong>PKR {{ budget_per_person_display }}</strong>
+          <span>Based on {{ traveler_count }} traveler{{ traveler_count|pluralize }}</span>
+        </div>
+      </article>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if trip.ai_overview or trip.ai_travel_tips %}
+  <section class="trip-insights-grid" aria-label="Travel overview and tips">
+    {% if trip.ai_overview %}
+    <article class="card insight-card">
+      <p class="eyebrow">PERSONALIZED OVERVIEW</p>
+      <h3>About This Journey</h3>
+      <p class="insight-copy">{{ trip.ai_overview }}</p>
+      {% if interests_list %}
+      <div class="insight-tags">
+        {% for tag in interests_list %}
+        <span class="insight-tag">{{ tag }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <small class="insight-note">Attraction costs are estimates in PKR and may change.</small>
+    </article>
+    {% endif %}
+    {% if trip.ai_travel_tips %}
+    <article class="card insight-card">
+      <p class="eyebrow">TRAVEL TIPS &amp; SAFETY</p>
+      <h3>Before You Go</h3>
+      <ul class="insight-tips-list">
+        {% for tip in trip.ai_travel_tips %}
+        <li>{{ tip }}</li>
+        {% endfor %}
+      </ul>
+    </article>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <div class="trip-dashboard-grid">
+    <section class="itinerary-column" aria-label="Day by day itinerary">
+      <div class="trip-section-head">
+        <div>
+          <p class="eyebrow">SCHEDULE</p>
+          <h2 class="section-title">Day-by-Day Itinerary</h2>
+        </div>
+        {% if not shared %}
+        <button class="btn-outline compact" id="add-day" type="button" data-url="{% url 'day_mutation' trip.pk %}">+ Add Day</button>
+        {% endif %}
+      </div>
+
+      <div class="itinerary-timeline">
+        {% for day in day_rows %}
+        <article class="itinerary-day-card card open">
+          <div class="itinerary-day-header" role="button" tabindex="0" aria-expanded="true">
+            <div class="day-number-pill">
+              <small>DAY</small>
+              <strong>{{ day.number }}</strong>
+            </div>
+            <div class="day-title-block">
+              <span class="day-date-label">{{ day.day_date|date:"l, j M Y" }}</span>
+              <h3>{{ day.title }}</h3>
+            </div>
+            <div class="day-header-right">
+              {% if day.day_cost > 0 %}
+              <span class="day-subtotal">Est. PKR {{ day.day_cost_display }}</span>
+              {% endif %}
+              {% if not shared %}
+              <span class="day-tools">
+                <button class="icon-button edit-day" type="button" data-id="{{ day.pk }}" data-title="{{ day.title }}" data-url="{% url 'day_mutation' trip.pk %}" title="Edit day" aria-label="Edit day {{ day.number }}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+                <button class="icon-button delete-day" type="button" data-id="{{ day.pk }}" data-url="{% url 'day_mutation' trip.pk %}" title="Delete day" aria-label="Delete day {{ day.number }}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                </button>
+              </span>
+              {% endif %}
+              <span class="day-chevron" aria-hidden="true">▾</span>
+            </div>
+          </div>
+
+          <div class="itinerary-day-body">
+            <div class="slot-columns">
+              <section class="slot-group">
+                <div class="slot-group-head">
+                  <span class="slot-badge slot-morning" aria-hidden="true">☀</span>
+                  <h4>Morning</h4>
+                </div>
+                <div class="slot-cards">
+                  {% for item in day.morning_items %}
+                  <article class="activity-card">
+                    <div class="activity-card-main">
+                      <strong>{{ item.place }}</strong>
+                      <p>{{ item.description|default:"Explore this stop and allow time for local discoveries." }}</p>
+                    </div>
+                    <div class="activity-card-footer">
+                      <span class="activity-cost">{% if item.cost > 0 %}Est. PKR {{ item.cost_display }}{% else %}Flexible / Free{% endif %}</span>
+                      {% if not shared %}
+                      <span class="activity-actions">
+                        <button class="text-link item-edit" type="button" data-id="{{ item.pk }}" data-day="{{ day.pk }}" data-slot="{{ item.slot }}" data-place="{{ item.place }}" data-description="{{ item.description }}" data-cost="{{ item.cost }}" data-url="{% url 'item_mutation' trip.pk %}">Edit</button>
+                        <button class="text-link item-delete" type="button" data-id="{{ item.pk }}" data-url="{% url 'item_mutation' trip.pk %}">Delete</button>
+                      </span>
+                      {% endif %}
+                    </div>
+                  </article>
+                  {% empty %}
+                  <p class="empty-slot">No morning activity planned.</p>
+                  {% endfor %}
+                </div>
+              </section>
+
+              <section class="slot-group">
+                <div class="slot-group-head">
+                  <span class="slot-badge slot-afternoon" aria-hidden="true">◷</span>
+                  <h4>Afternoon</h4>
+                </div>
+                <div class="slot-cards">
+                  {% for item in day.afternoon_items %}
+                  <article class="activity-card">
+                    <div class="activity-card-main">
+                      <strong>{{ item.place }}</strong>
+                      <p>{{ item.description|default:"Explore this stop and allow time for local discoveries." }}</p>
+                    </div>
+                    <div class="activity-card-footer">
+                      <span class="activity-cost">{% if item.cost > 0 %}Est. PKR {{ item.cost_display }}{% else %}Flexible / Free{% endif %}</span>
+                      {% if not shared %}
+                      <span class="activity-actions">
+                        <button class="text-link item-edit" type="button" data-id="{{ item.pk }}" data-day="{{ day.pk }}" data-slot="{{ item.slot }}" data-place="{{ item.place }}" data-description="{{ item.description }}" data-cost="{{ item.cost }}" data-url="{% url 'item_mutation' trip.pk %}">Edit</button>
+                        <button class="text-link item-delete" type="button" data-id="{{ item.pk }}" data-url="{% url 'item_mutation' trip.pk %}">Delete</button>
+                      </span>
+                      {% endif %}
+                    </div>
+                  </article>
+                  {% empty %}
+                  <p class="empty-slot">No afternoon activity planned.</p>
+                  {% endfor %}
+                </div>
+              </section>
+
+              <section class="slot-group">
+                <div class="slot-group-head">
+                  <span class="slot-badge slot-evening" aria-hidden="true">☾</span>
+                  <h4>Evening</h4>
+                </div>
+                <div class="slot-cards">
+                  {% for item in day.evening_items %}
+                  <article class="activity-card">
+                    <div class="activity-card-main">
+                      <strong>{{ item.place }}</strong>
+                      <p>{{ item.description|default:"Explore this stop and allow time for local discoveries." }}</p>
+                    </div>
+                    <div class="activity-card-footer">
+                      <span class="activity-cost">{% if item.cost > 0 %}Est. PKR {{ item.cost_display }}{% else %}Flexible / Free{% endif %}</span>
+                      {% if not shared %}
+                      <span class="activity-actions">
+                        <button class="text-link item-edit" type="button" data-id="{{ item.pk }}" data-day="{{ day.pk }}" data-slot="{{ item.slot }}" data-place="{{ item.place }}" data-description="{{ item.description }}" data-cost="{{ item.cost }}" data-url="{% url 'item_mutation' trip.pk %}">Edit</button>
+                        <button class="text-link item-delete" type="button" data-id="{{ item.pk }}" data-url="{% url 'item_mutation' trip.pk %}">Delete</button>
+                      </span>
+                      {% endif %}
+                    </div>
+                  </article>
+                  {% empty %}
+                  <p class="empty-slot">No evening activity planned.</p>
+                  {% endfor %}
+                </div>
+              </section>
+            </div>
+            {% if not shared %}
+            <div class="day-card-footer">
+              <button class="btn-add-stop add-item" type="button" data-day="{{ day.pk }}" data-url="{% url 'item_mutation' trip.pk %}">+ Add Stop to Day {{ day.number }}</button>
+            </div>
+            {% endif %}
+          </div>
+        </article>
+        {% empty %}
+        <div class="empty-state card">
+          <h3>No Itinerary Days Yet</h3>
+          <p>Add your first day to start organizing stops and activities.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <aside class="dashboard-sidebar" id="trip-budget" aria-label="Budget and destination map">
+      {% if estimate %}
+      <section class="card budget-dashboard-card">
+        <div class="budget-card-head">
+          <div>
+            <p class="eyebrow">EXPENSE BREAKDOWN</p>
+            <h2 class="section-title">Trip Budget</h2>
+          </div>
+          <span class="badge {% if estimate.within_budget %}success{% else %}error{% endif %}">
+            {% if estimate.within_budget %}Within Budget{% else %}Over Budget{% endif %}
+          </span>
+        </div>
+
+        <div class="budget-kpi-row">
+          <div class="budget-kpi">
+            <span>Planned Limit</span>
+            <strong>PKR {{ budget_display }}</strong>
+          </div>
+          <div class="budget-kpi">
+            <span>Est. Total</span>
+            <strong>PKR {{ estimate_total_display }}</strong>
+          </div>
+          <div class="budget-kpi">
+            {% if estimate.within_budget %}
+            <span>Remaining</span>
+            <strong class="text-success">PKR {{ remaining_display }}</strong>
+            {% else %}
+            <span>Over By</span>
+            <strong class="text-error">PKR {{ over_budget_display }}</strong>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if budget_rows %}
+        <div class="budget-breakdown-list">
+          {% for row in budget_rows %}
+          <div class="budget-row">
+            <span class="budget-label"><i style="background:{{ row.color }}"></i>{{ row.label }}</span>
+            <strong>PKR {{ row.display }}</strong>
+          </div>
+          {% endfor %}
+          <div class="budget-row budget-total-row">
+            <span>Total Estimated Budget</span>
+            <strong>PKR {{ estimate_total_display }}</strong>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="budget-charts">
+          <div class="budget-chart-box">
+            <canvas id="budget-pie" data-values="{{ estimate.transport }},{{ estimate.accommodation }},{{ estimate.food }},{{ estimate.activities }}"></canvas>
+          </div>
+          <div class="budget-chart-box">
+            <canvas id="budget-bar" data-planned="{{ planned }}" data-budget="{{ trip.budget }}"></canvas>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="card map-dashboard-card">
+        <div class="map-card-head">
+          <p class="eyebrow">ROUTE &amp; REGION</p>
+          <h2 class="section-title">Destination Map</h2>
+        </div>
+        <div id="trip-map" class="map" data-lat="{{ trip.destination.lat }}" data-lon="{{ trip.destination.lon }}" data-name="{{ trip.destination.name }}" data-stops="{% for day in day_rows %}{% for item in day.morning_items %}{% if item.lat and item.lon %}{{ item.place|escape }}|{{ item.lat }}|{{ item.lon }};{% endif %}{% endfor %}{% for item in day.afternoon_items %}{% if item.lat and item.lon %}{{ item.place|escape }}|{{ item.lat }}|{{ item.lon }};{% endif %}{% endfor %}{% for item in day.evening_items %}{% if item.lat and item.lon %}{{ item.place|escape }}|{{ item.lat }}|{{ item.lon }};{% endif %}{% endfor %}{% endfor %}"></div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% if not shared %}
+  </div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}
