@@ -1,4 +1,4 @@
-# SafarAI - AI-Powered Pakistan Tourism and Travel Planning
+# SafarAI: AI-Powered Tourism and Travel Planning for Pakistan
 
 ![Django](https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -6,159 +6,114 @@
 ![Google Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?logo=google&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 
-**SafarAI** is a Django-based tourism and travel planning web application focused on destinations across Pakistan. The project helps users discover destinations, compare travel options, maintain saved places and wishlists, create AI-assisted itineraries, track trip budgets, and prepare packing lists.
+**SafarAI** is a Django web application for discovering destinations and planning trips across Pakistan. Users can compare destinations, save favourites, generate AI-assisted itineraries, manage trip budgets and prepare packing lists from a single, responsive interface.
 
-The application combines destination information stored in SQLite with live weather data from Open-Meteo and AI-generated itinerary and chat responses from Google Gemini. It is implemented as a complete, responsive web application with account management, trip planning, reviews, maps, weather forecasts, sharing, and PDF export.
+The application combines destination data stored in SQLite with live weather data from Open-Meteo and AI-generated itineraries and chat responses from Google Gemini.
 
-## Table of Contents
+## Overview
 
-- [Purpose](#purpose)
-- [Implemented Features](#implemented-features)
-- [Technology Stack](#technology-stack)
-- [Project Folder Structure](#project-folder-structure)
-- [Prerequisites](#prerequisites)
-- [Windows Installation and Setup](#windows-installation-and-setup)
-- [Gemini API Configuration](#gemini-api-configuration)
-- [Database Setup](#database-setup)
-- [Optional Demo Data](#optional-demo-data)
-- [Running the Application](#running-the-application)
-- [Application Modules](#application-modules)
-- [Available Routes](#available-routes)
-- [Screenshots](#screenshots)
-- [Author](#author)
+Planning a trip in Pakistan often means consulting many sources for destination details, costs, weather, attractions, schedules and packing needs. SafarAI brings these together, enabling users to:
 
-## Purpose
+- Discover destinations by name, category, budget, season, rating and price.
+- Review attractions, activities, user reviews, weather forecasts and maps.
+- Save favourite destinations and maintain a wishlist with notes and target dates.
+- Generate, edit, save, share and export travel itineraries.
+- Ask an AI assistant practical questions about travel in Pakistan.
+- Estimate trip budgets and generate tailored packing checklists.
 
-Planning a trip to Pakistan often involves checking many different sources for destination details, estimated costs, weather, attractions, daily schedules, and packing needs. SafarAI brings these activities into one web application:
+SafarAI was developed as a final-year academic project to demonstrate a full-stack Django implementation with database-backed accounts, external API integration and responsive frontend components.
 
-- Discover destinations by name, category, budget, season, rating, and price.
-- Review destination information, attractions, activities, reviews, forecasts, and maps.
-- Save favourite destinations and maintain a separate wishlist with notes and target dates.
-- Generate, edit, save, share, and export travel itineraries.
-- Ask an AI travel assistant practical questions about Pakistan travel.
-- Estimate budget categories and generate trip-specific packing checklists.
-
-The project is an academic final-year application and is intended to demonstrate a full-stack Django implementation with database-backed accounts, user interactions, external APIs, and responsive frontend components.
-
-## Implemented Features
+## Key Features
 
 ### Destination Discovery
 
-- Browse destinations seeded into the database.
 - Search destinations by name.
-- Filter by destination type: mountains, cities, beaches, and historical places.
-- Filter by low, medium, or high budget level.
-- Filter by season and minimum review rating.
+- Filter by type (mountains, cities, beaches, historical places), budget level, season and minimum rating.
 - Sort by lowest daily cost or highest average rating.
-- View recently searched terms for authenticated and anonymous sessions.
+- View recent searches, for both signed-in and anonymous sessions.
 - Compare two destinations side by side.
 
 ### Destination Details
 
-- View cover and additional destination images.
-- Read regional, seasonal, cost, and destination information.
-- Browse attractions and nearby activities.
-- Submit or update a one-review-per-user-per-destination rating and comment.
-- View destination coordinates on a Leaflet map.
-- View Open-Meteo weather forecasts for the destination.
-- Mark a destination as a favourite or add it to a wishlist.
+- Image gallery with regional, seasonal and cost information.
+- Attractions and nearby activities.
+- Ratings and comments, limited to one review per user per destination.
+- Interactive Leaflet map and Open-Meteo weather forecast.
+- One-click favourite and wishlist actions.
 
-### Account and Profile Management
+### Accounts and Profiles
 
-- Sign up with a name, username, email, and password.
-- Log in using an email address or username.
-- Remember login sessions for an extended period or use a browser-session login.
-- View account statistics, upcoming trips, and recently saved places.
-- Update username, email, profile picture, location, phone, biography, travel preferences, interests, and password.
-- Upload a profile image up to 3 MB.
-- Log out with a POST request.
+- Registration with name, username, email and password.
+- Login by email or username, with an optional extended session.
+- Dashboard showing account statistics, upcoming trips and recently saved places.
+- Profile management, including contact details, biography, travel preferences, interests and password.
+- Profile picture upload (maximum 3 MB).
+- Secure logout via POST request.
 
-### AI Travel Planning
+### AI Trip Planning
 
-- Create trips for 1–14 days.
-- Set a destination, start date, PKR budget, travel type, title, and interests.
-- Generate a structured JSON itinerary through Google Gemini.
-- Normalize and validate Gemini responses, including day count, activity slots, costs, tips, and budget values.
-- Replace the trip's day and activity data with the generated itinerary.
-- Regenerate an existing itinerary.
-- Try fallback Gemini model names if the configured model is unavailable.
-- Edit or delete itinerary days and add, edit, or delete individual activities.
+- Create trips of 1 to 14 days with a destination, start date, budget (PKR), travel type, title and interests.
+- Generate structured JSON itineraries with Google Gemini.
+- Validate and normalise AI responses, including day count, activity slots, costs, tips and budget values.
+- Regenerate itineraries, or add, edit and delete days and activities manually.
+- Fall back to alternative Gemini models if the configured model is unavailable.
 
 ### Trip Management
 
-- View trips with upcoming, ongoing, and completed status.
-- Search and sort trips in the client.
-- Filter trips by travel status or saved/draft status.
-- Mark plans as saved.
-- Delete owned trips.
-- Share read-only trip details using a UUID share token.
-- Export trip details as a PDF with xhtml2pdf.
-- View a trip budget chart and a destination map.
+- Track trips as upcoming, ongoing or completed.
+- Search, sort and filter trips by travel status or saved/draft status.
+- Share read-only trip pages through UUID-based links.
+- Export trip details to PDF.
+- View budget charts and trip maps.
 
 ### Budget and Packing
 
-- Calculate a local category budget for transport, accommodation, food, and activities.
-- Increase estimates for family travel.
-- Compare estimated totals against the user-entered budget.
-- Generate AI-provided budget information when an itinerary is created.
-- Automatically create a packing checklist based on trip duration, destination type, travel type, and available weather data.
-- Check items as packed and view packing progress.
-- Add custom packing items, delete custom items, and regenerate the checklist.
+- Category-wise estimates for transport, accommodation, food and activities, adjusted upward for family travel.
+- Comparison of estimated totals with the user's budget.
+- AI-generated budget information with each itinerary.
+- Automatic packing checklists based on duration, destination type, travel type and available weather data.
+- Progress tracking, custom items and checklist regeneration.
 
-### AI Chat Assistant
+### AI Travel Assistant
 
-- Open a logged-in chat assistant focused on Pakistani tourism.
-- Store the latest 24 chat history entries when requesting a response.
-- Persist chat messages for the current user.
-- Clear the complete conversation.
-- Format assistant responses containing headings, lists, links, bold text, code text, and URLs.
-- Display clear API key, quota, timeout, authorization, and network errors.
+- Chat assistant for signed-in users, focused on tourism in Pakistan.
+- Persistent conversation history, with the latest 24 entries provided as context.
+- Formatted responses with headings, lists, links, bold text and code.
+- Clear error messages for API key, quota, timeout, authorisation and network failures.
+- Option to clear the conversation.
 
-### Interface and Supporting Features
+### Interface and Administration
 
-- Responsive desktop and mobile navigation.
-- Light and dark theme with preference saved in local storage.
-- Mobile account sidebar.
-- Chart.js budget charts.
-- Leaflet and OpenStreetMap destination and trip maps.
-- Django admin registrations for destinations and application data.
-- Django management command for loading demo users and Pakistan destination data.
-- Custom 404, 403, and 500-style error rendering.
+- Responsive design for desktop and mobile, including a mobile account sidebar.
+- Light and dark themes, with the preference saved locally.
+- Django administration for destinations and application data.
+- Management command for loading demo data.
+- Custom error pages (404, 403 and 500-style).
 
 ## Technology Stack
 
 | Area | Technology |
 |---|---|
-| Backend framework | Django |
-| Programming language | Python |
+| Language | Python |
+| Backend | Django |
 | Database | SQLite |
 | Authentication | Django authentication system |
-| AI itinerary and chat | Google Gemini through `google-genai` |
-| Environment variables | `python-dotenv` |
-| Weather data | Open-Meteo HTTP API |
-| HTTP requests | `requests` |
+| AI | Google Gemini via `google-genai` |
+| Weather | Open-Meteo API |
+| HTTP client | `requests` |
+| Configuration | `python-dotenv` |
 | PDF export | `xhtml2pdf` |
-| Image handling | Pillow |
+| Image processing | Pillow |
 | Frontend | Django templates, HTML, CSS, JavaScript |
-| Maps | Leaflet and OpenStreetMap |
+| Maps | Leaflet with OpenStreetMap |
 | Charts | Chart.js |
-| Fonts | Google Fonts |
-| Demo assets | Unsplash image URLs and local static images |
+| Design assets | Google Fonts, Unsplash image URLs, local images |
 
-The dependencies declared in `requirements.txt` are:
+Dependencies are listed in `requirements.txt`. Versions are not currently pinned.
 
-- `django`
-- `requests`
-- `xhtml2pdf`
-- `Pillow`
-- `google-genai`
-- `python-dotenv`
+## Project Structure
 
-Dependency versions are not pinned in `requirements.txt`.
-
-## Project Folder Structure
-
-The following structure reflects the project files while intentionally excluding the local `.env` file, SQLite database, cache files, and virtual environment.
+Local files such as `.env`, the SQLite database, caches and the virtual environment are omitted.
 
 ```text
 SafarAI/
@@ -215,49 +170,32 @@ SafarAI/
 
 ## Prerequisites
 
-Install the following on Windows:
-
-- Python 3.10 or newer. Python 3.12 is suitable for the project.
+- Python 3.10 or newer (3.12 is suitable)
 - `pip`
-- A working internet connection for Gemini, Open-Meteo, weather, maps, fonts, and external images
-- A Google Gemini API key for AI itinerary and chatbot features
+- An internet connection (Gemini, weather, maps, fonts and external images)
+- A Google Gemini API key
+- Git (only if cloning the repository)
 
-Git is optional unless the repository is being cloned.
+## Installation (Windows)
 
-## Windows Installation and Setup
-
-### 1. Open the project directory
-
-If the repository is already downloaded:
-
-```powershell
-cd "C:\path\to\SafarAI"
-```
-
-If using Git:
+### 1. Get the project
 
 ```powershell
 git clone <repository-url>
 cd SafarAI
 ```
 
-The directory must contain `manage.py`, `requirements.txt`, `core/`, `smart_travel/`, `templates/`, and `static/`.
+If you already have the files, open the folder containing `manage.py`.
 
 ### 2. Create a virtual environment
-
-From the project root:
 
 ```powershell
 py -m venv venv
 ```
 
-For a specific Python 3.12 installation:
+To use Python 3.12 specifically, run `py -3.12 -m venv venv`.
 
-```powershell
-py -3.12 -m venv venv
-```
-
-### 3. Activate the virtual environment
+### 3. Activate the environment
 
 PowerShell:
 
@@ -271,9 +209,7 @@ Command Prompt:
 venv\Scripts\activate.bat
 ```
 
-After activation, the terminal prompt should begin with `(venv)`.
-
-If PowerShell blocks script execution, allow activation only for the current PowerShell session:
+If PowerShell blocks the script, allow it for the current session only:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
@@ -287,235 +223,124 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-## Gemini API Configuration
+## Configuration
 
-Create a file named `.env` in the project root, at the same level as `manage.py`.
+Create a `.env` file in the project root, next to `manage.py`:
 
 ```dotenv
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-2.0-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-The environment variable names are read directly by `core/ai_client.py`:
+Both variables are required for AI trip generation and chat. They are loaded with `python-dotenv` and read by `core/ai_client.py`.
 
-- `GEMINI_API_KEY`
-- `GEMINI_MODEL`
+The application tries the configured model first, then `gemini-3.5-flash-lite` and `gemini-2.0-flash` as fallbacks. Model availability varies by account and region.
 
-Both values are required for AI-generated trips and chatbot messages. The application loads the root `.env` file with `python-dotenv`.
+> **Security:** Never commit `.env` to source control. The included `.gitignore` already excludes it.
 
-Do not commit `.env` to source control. The supplied `.gitignore` already excludes `.env`.
-
-An available Gemini model name should be used for `GEMINI_MODEL`. The application tries the configured model first and then attempts `gemini-3.5-flash-lite` and `gemini-2.0-flash` as fallback model names. Model availability can vary by account and API region.
-
-Weather data does not require an API key. Open-Meteo responses are cached in Django's local in-memory cache for 30 minutes.
+Open-Meteo requires no API key. Weather responses are cached in memory for 30 minutes.
 
 ## Database Setup
 
-Apply migrations:
-
 ```powershell
 python manage.py migrate
-```
-
-Check for Django configuration issues:
-
-```powershell
 python manage.py check
-```
-
-Create an administrator account:
-
-```powershell
 python manage.py createsuperuser
 ```
 
-The project uses SQLite by default. The database file is created at `db.sqlite3` in the project root.
+The SQLite database is created as `db.sqlite3` in the project root. Uploaded profile pictures are stored in `media/`.
 
-Profile images are configured to be stored under the `media/` directory. That directory is created when a profile picture is uploaded.
-
-## Optional Demo Data
-
-Load the project's demo users, destinations, reviews, favourites, wishlist entries, and sample trips:
+## Demo Data
 
 ```powershell
 python manage.py seed
 ```
 
-The command creates or updates demo accounts:
+This loads demo users, destinations, reviews, favourites, wishlist entries and sample trips. Destinations include Hunza, Skardu, Naran, Murree, Lahore, Islamabad, Karachi Beaches, Gwadar, Mohenjo-daro, Taxila, Swat and Neelum Valley.
 
-| Purpose | Username | Password |
+| Account | Username | Password |
 |---|---|---|
 | Demo traveller | `demo` | `demo12345` |
-| Other seeded traveller | `traveller` | `demo12345` |
+| Second traveller | `traveller` | `demo12345` |
 
-These credentials are intended for local demonstration and development only. Change or remove seeded accounts before any real deployment.
+The command uses `update_or_create`, so running it again updates records instead of duplicating them.
 
-The command seeds destinations including Hunza, Skardu, Naran, Murree, Lahore, Islamabad, Karachi Beaches, Gwadar, Mohenjo-daro, Taxila, Swat, and Neelum Valley.
+> **Warning:** These credentials are for local development only. Change or remove them before any deployment.
 
 ## Running the Application
-
-Start the Django development server:
 
 ```powershell
 python manage.py runserver
 ```
 
-Open:
-
 - Application: `http://127.0.0.1:8000/`
-- Django administration: `http://127.0.0.1:8000/admin/`
+- Administration: `http://127.0.0.1:8000/admin/`
 
-Deactivation of the virtual environment:
+Run `deactivate` to leave the virtual environment.
 
-```powershell
-deactivate
-```
+## Architecture
 
-## Application Modules
+| Component | Responsibility |
+|---|---|
+| `core/models.py` | Data models: `Destination`, `Photo`, `Attraction`, `Activity`, `SearchHistory`, `Profile`, `Preference`, `Favorite`, `Wishlist`, `Trip`, `Day`, `Item`, `BudgetEstimate`, `PackingItem`, `Review`, `ChatMessage` |
+| `core/views.py` | Request handling for pages, accounts, trips, reviews, weather, packing and chat |
+| `core/urls.py` | Application routes |
+| `core/services.py` | Budget calculation, 7-day weather forecast, caching and packing list generation |
+| `core/ai_client.py` | `ask_ai()`, `generate_trip_itinerary()` and `validate_ai_itinerary()` |
+| `core/admin.py` | Admin registrations, with custom lists and search for `Destination`, `Trip` and `Review` |
+| `core/management/commands/seed.py` | Demo data loader |
+| `smart_travel/settings.py` | Project configuration (Asia/Karachi timezone, SQLite, local memory cache) |
+| `templates/` | Page templates; `base.html` provides the shared layout |
+| `static/css/style.css` | Styling, responsive layouts and dark theme |
+| `static/js/main.js` | Theme switching, filters, dialogs, chat, charts, maps and other interactions |
 
-### `core/models.py`
+Django's built-in `User` model handles authentication and ownership. The Gemini prompt asks for practical estimates and instructs the model not to invent confirmed weather, road conditions, opening hours or ticket prices. All AI output should be treated as an estimate.
 
-Defines the database schema:
+> **Note:** The current settings use `DEBUG = True` and allow all hosts. Harden these before deploying to production.
 
-- `Destination`, `Photo`, `Attraction`, and `Activity`
-- `SearchHistory`
-- `Profile` and `Preference`
-- `Favorite` and `Wishlist`
-- `Trip`, `Day`, `Item`, and `BudgetEstimate`
-- `PackingItem`
-- `Review`
-- `ChatMessage`
-
-Django's `User` model is used for authentication and ownership.
-
-### `core/views.py`
-
-Contains request handling for:
-
-- Home, about, and destination exploration
-- Registration and login
-- Account dashboard and profile updates
-- Favourites, wishlist, and reviews
-- Gemini trip creation and regeneration
-- Trip editing, saving, deletion, sharing, and PDF export
-- Weather JSON responses
-- Packing checklist management
-- Persistent AI chat conversations
-
-### `core/urls.py`
-
-Defines application routes, including destination pages, account views, trip actions, API endpoints, sharing links, and packing operations.
-
-### `core/services.py`
-
-Provides local application services:
-
-- Destination-based budget calculation
-- 7-day Open-Meteo weather forecast retrieval
-- In-memory weather caching
-- Weather- and destination-aware packing item generation
-
-### `core/ai_client.py`
-
-Loads Gemini credentials and exposes:
-
-- `ask_ai()` for travel chat responses
-- `generate_trip_itinerary()` for structured itinerary generation
-- `validate_ai_itinerary()` for response normalization and validation
-
-AI responses are treated as estimates. The Gemini prompt explicitly requests practical estimates and instructs the model not to invent confirmed weather, road conditions, opening hours, or ticket prices.
-
-### `smart_travel/settings.py`
-
-Configures Django, SQLite, templates, static and media files, timezone, cache, authentication redirects, and the local development server.
-
-The project uses Asia/Karachi timezone, local in-memory caching, and an SQLite database. Development settings currently use `DEBUG = True` and allow all hosts.
-
-### `templates/`
-
-Contains Django templates for the public pages, authentication, account dashboard, profile, destination discovery, trip planning, shared trip views, chatbot, and packing checklists.
-
-The `base.html` template defines the shared header, footer, mobile navigation, theme scripts, Chart.js, and Leaflet loading.
-
-### `static/css/style.css`
-
-Contains the complete application stylesheet, including responsive layouts, cards, dark theme variables, trip views, account screens, forms, maps, reviews, and packing controls.
-
-### `static/js/main.js`
-
-Contains client-side behavior for:
-
-- Theme switching
-- Favourite and wishlist toggling
-- Filter panels and saved-place tabs
-- Profile previews
-- Itinerary day and stop dialogs
-- Trip search, status, and sorting
-- Packing updates
-- Chatbot message formatting and API calls
-- Budget charts
-- Destination comparison
-- Leaflet maps
-- Mobile account navigation
-
-### `core/management/commands/seed.py`
-
-Loads demonstration accounts and destination data. It uses `update_or_create` so repeated runs update the seeded records instead of creating duplicates for the same destination or account.
-
-### `core/admin.py`
-
-Registers major models with the Django administration interface. Destination, Trip, and Review provide customized list displays and search fields.
-
-## Available Routes
+## Routes
 
 | Route | Purpose |
 |---|---|
-| `/` | Home page |
-| `/about/` | About page |
+| `/` | Home |
+| `/about/` | About |
 | `/explore/` | Destination search and filters |
-| `/compare/` | Side-by-side destination comparison |
-| `/destination/<id>/` | Destination detail, weather, map, and reviews |
+| `/compare/` | Destination comparison |
+| `/destination/<id>/` | Destination details |
 | `/login/` | Login |
 | `/signup/` | Registration |
-| `/dashboard/` | Authenticated dashboard |
-| `/profile/` | Profile and preference editing |
+| `/dashboard/` | User dashboard |
+| `/profile/` | Profile and preferences |
 | `/saved/` | Favourites and wishlist |
-| `/trips/` | Authenticated trip list |
+| `/trips/` | Trip list |
 | `/plan/` | Create a trip |
-| `/trip/<id>/` | Trip detail |
-| `/trip/<id>/edit/` | Edit a trip |
+| `/trip/<id>/` | Trip details |
+| `/trip/<id>/edit/` | Edit trip |
 | `/trip/<id>/packing/` | Packing checklist |
-| `/trip/<uuid>/shared/` | Public read-only shared trip |
+| `/trip/<uuid>/shared/` | Public read-only trip |
 | `/assistant/` | AI travel assistant |
 | `/admin/` | Django administration |
 
-Selected API endpoints are also available for favourites, wishlists, weather, trip actions, itinerary mutations, packing updates, chatbot messages, sharing, and PDF export.
+Additional API endpoints support favourites, wishlists, weather, trip and itinerary actions, packing, chat, sharing and PDF export.
 
 ## Screenshots
 
-Application screenshots can be added here after capture:
+### Home Page
 
-```text
-<!-- Add project screenshots in this section using local image paths. -->
-```
+![Home page](screenshots/home.png)
 
-Recommended screenshots:
+### Trip Details
 
-- Home page
-- Destination exploration and filters
-- Destination detail with weather and map
-- Trip planning form
-- Generated trip itinerary
-- Budget summary
-- Packing checklist
-- AI travel assistant
-- Account dashboard
-- Profile and saved places
+![Trip details](screenshots/trip-details.png)
 
-No screenshots are currently stored in the repository by the project. Add image files under a suitable `screenshots/` directory before publishing them.
+### AI-Generated Itinerary
+
+![Day-by-day itinerary](screenshots/itinerary.png)
+
+### Saved Places
+
+![Saved places](screenshots/saved-places.png)
 
 ## Author
 
 **Hafsa Kokab**
-
-SafarAI – AI-Powered Pakistan Tourism and Travel Planning Web Application
