@@ -1,14 +1,57 @@
-# SafarAI: AI-Powered Tourism and Travel Planning for Pakistan
+<h1 align="center">SafarAI</h1>
 
-![Django](https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
-![Google Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?logo=google&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+<p align="center"><strong>AI-Powered Tourism and Travel Planning for Pakistan</strong><br>
+<em>Discover destinations. Plan smarter. Travel with confidence.</em></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white" alt="Django">
+  <img src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/Google%20Gemini-4285F4?logo=google&logoColor=white" alt="Google Gemini">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
+</p>
+
+<p align="center">
+  <img src="screenshots/home.png" alt="SafarAI home page" width="850">
+</p>
 
 **SafarAI** is a Django web application for discovering destinations and planning trips across Pakistan. Users can compare destinations, save favourites, generate AI-assisted itineraries, manage trip budgets and prepare packing lists from a single, responsive interface.
 
 The application combines destination data stored in SQLite with live weather data from Open-Meteo and AI-generated itineraries and chat responses from Google Gemini.
+
+## Highlights
+
+- **AI itineraries:** day-by-day plans for 1 to 14 days, generated with Google Gemini.
+- **Travel assistant:** a chat assistant focused on tourism in Pakistan.
+- **Live weather and maps:** Open-Meteo forecasts with Leaflet maps.
+- **Smart preparation:** budget estimates and automatic packing checklists.
+- **Easy sharing:** public share links and PDF export.
+
+## Screenshots
+
+### Trip Dashboard
+
+Manage, regenerate, export and share every trip from one screen.
+
+<p align="center">
+  <img src="screenshots/trip-details.png" alt="Trip Dashboard" width="850">
+</p>
+
+### Day-by-Day Itinerary
+
+Morning, afternoon and evening plans with estimated costs.
+
+<p align="center">
+  <img src="screenshots/itinerary.png" alt="Day-by-Day Itinerary" width="850">
+</p>
+
+### Saved Places
+
+Favourites and wishlist, neatly organised.
+
+<p align="center">
+  <img src="screenshots/saved-places.png" alt="Saved Places" width="850">
+</p>
 
 ## Overview
 
@@ -323,24 +366,7 @@ Django's built-in `User` model handles authentication and ownership. The Gemini 
 
 Additional API endpoints support favourites, wishlists, weather, trip and itinerary actions, packing, chat, sharing and PDF export.
 
-## Screenshots
-
-### Home Page
-
-![Home page](screenshots/home.png)
-
-### Trip Details
-
-![Trip details](screenshots/trip-details.png)
-
-### AI-Generated Itinerary
-
-![Day-by-day itinerary](screenshots/itinerary.png)
-
-### Saved Places
-
-![Saved places](screenshots/saved-places.png)
-
 ## Author
 
 **Hafsa Kokab**
+Final-year academic project
