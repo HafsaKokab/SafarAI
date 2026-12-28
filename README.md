@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="screenshots/home.png" alt="SafarAI home page" width="850">
+  <img src="home.png" alt="SafarAI home page" width="850">
 </p>
 
 **SafarAI** is a Django web application for discovering destinations and planning trips across Pakistan. Users can compare destinations, save favourites, generate AI-assisted itineraries, manage trip budgets and prepare packing lists from a single, responsive interface.
@@ -34,7 +34,7 @@ The application combines destination data stored in SQLite with live weather dat
 Manage, regenerate, export and share every trip from one screen.
 
 <p align="center">
-  <img src="screenshots/trip-details.png" alt="Trip Dashboard" width="850">
+  <img src="trip-details.png" alt="Trip Dashboard" width="850">
 </p>
 
 ### Day-by-Day Itinerary
@@ -42,7 +42,7 @@ Manage, regenerate, export and share every trip from one screen.
 Morning, afternoon and evening plans with estimated costs.
 
 <p align="center">
-  <img src="screenshots/itinerary.png" alt="Day-by-Day Itinerary" width="850">
+  <img src="itinerary.png" alt="Day-by-Day Itinerary" width="850">
 </p>
 
 ### Saved Places
@@ -50,7 +50,7 @@ Morning, afternoon and evening plans with estimated costs.
 Favourites and wishlist, neatly organised.
 
 <p align="center">
-  <img src="screenshots/saved-places.png" alt="Saved Places" width="850">
+  <img src="saved-places.png" alt="Saved Places" width="850">
 </p>
 
 ## Overview
@@ -366,7 +366,3 @@ Django's built-in `User` model handles authentication and ownership. The Gemini 
 
 Additional API endpoints support favourites, wishlists, weather, trip and itinerary actions, packing, chat, sharing and PDF export.
 
-## Author
-
-**Hafsa Kokab**
-Final-year academic project
